@@ -1,0 +1,1 @@
+Student mental well-being: College students under academic pressure need a low-effort, judgment-free way to manage stress, because existing counseling services are stigmatized, hard to schedule, and often used only in crisis.
