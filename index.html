@@ -15,6 +15,11 @@
       <h3 id="greeting">Hello</h3>
       <h1>How are you feeling?</h1>
       <p class="muted">No right or wrong answer. Just a quick check-in.</p>
+      <div class="card privacy-card">
+        <h2>Your privacy comes first</h2>
+        <p class="muted">No account or registration is needed. Mood and stress check-ins stay in this browser. Journal entries are saved only when you choose to keep them. Chats are temporary and are never saved unless you select "Save this chat" and confirm.</p>
+        <button class="btn outline" id="clearDataBtn" type="button">Delete my saved data</button>
+      </div>
 
       <!-- mood buttons -->
       <div class="card">
@@ -122,23 +127,20 @@
     <div id="support" class="screen">
       <h1>Talk to someone</h1>
       <p class="muted">It's not only for emergencies. Talking early is normal.</p>
-
       <div class="card">
         <h2>Anonymous check-in chat</h2>
-        <p class="muted">A friendly peer listener. No name, no record, no judgment.</p>
+        <p class="muted">A supportive space. No account is required. Messages stay in this tab unless you choose to save the conversation on this device.</p>
         <button class="btn full" id="chatBtn">Chat now</button>
       </div>
-
-      <div class="card">
-        <h2>Book a wellness chat</h2>
-        <p class="muted">15 minutes. Just pick a time.</p>
-        <div class="slots" id="slotBox"></div>
-        <p class="message" id="bookMessage"></p>
+      <div class="card saved-card">
+        <h2>Your saved conversations</h2>
+        <p class="muted">Only conversations you explicitly chose to save appear here.</p>
+        <div id="savedChats" class="saved-chats"></div>
+        <button class="btn outline" id="deleteAllChatsBtn" type="button">Delete all saved chats</button>
       </div>
-
       <div class="card green">
         <h2>If things feel very heavy</h2>
-        <p class="muted">Free, private and open 24/7 in India:</p>
+        <p class="muted">Free support in India is available through Tele-MANAS:</p>
         <a class="btn outline" href="tel:14416">Call Tele-MANAS 14416</a>
       </div>
     </div>
@@ -165,6 +167,11 @@
         <input id="chatInput" placeholder="Say anything..." autocomplete="off">
         <button class="btn">Send</button>
       </form>
+      <div class="chat-actions">
+        <button class="btn outline" id="saveChatBtn" type="button">Save this chat</button>
+        <button class="btn outline" id="clearChatBtn" type="button">Clear current chat</button>
+      </div>
+      <p class="message" id="chatStatus" aria-live="polite">This chat is temporary until you choose to save it.</p>
     </div>
   </div>
 

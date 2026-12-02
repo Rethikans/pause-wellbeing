@@ -403,33 +403,6 @@ for (let i = 0; i < steps.length; i++) {
 }
 
 
-// ---------- book a wellness chat ----------
-let times = [
-  "Today 6 PM", "Today 8 PM", "Tomorrow 10 AM",
-  "Tomorrow 2 PM", "Tomorrow 5 PM", "Tomorrow 7 PM"
-];
-
-let slotBox = document.getElementById("slotBox");
-let bookMessage = document.getElementById("bookMessage");
-
-for (let i = 0; i < times.length; i++) {
-  let slot = document.createElement("button");
-  slot.className = "slot";
-  slot.textContent = times[i];
-
-  slot.addEventListener("click", function () {
-    // un-select the others first
-    let allSlots = document.querySelectorAll(".slot");
-    for (let j = 0; j < allSlots.length; j++) {
-      allSlots[j].classList.remove("selected");
-    }
-    slot.classList.add("selected");
-    bookMessage.textContent = "Booked: " + times[i] + ". We'll send a gentle reminder.";
-    saveData("booking", times[i]);
-  });
-
-  slotBox.appendChild(slot);
-}
 // ---------- anonymous chat with timetable planner ----------
 
 // ----- normal chat topics -----
@@ -506,6 +479,9 @@ let popup = document.getElementById("popup");
 let msgs = document.getElementById("msgs");
 let chatInput = document.getElementById("chatInput");
 
+// Temporary in-memory chat; never persisted unless the student opts in.
+let chatSession = [];
+
 function pickOne(list) {
   let index = Math.floor(Math.random() * list.length);
   return list[index];
@@ -550,6 +526,7 @@ function addMessage(text, who) {
   div.className = "msg " + who;
   div.textContent = text;
   msgs.appendChild(div);
+  chatSession.push({ sender: who == "me" ? "You" : "PAUSE", text: text });
   msgs.scrollTop = msgs.scrollHeight;
 }
 
@@ -898,6 +875,7 @@ function showPlanCard() {
   }
 
   msgs.appendChild(card);
+  chatSession.push({ sender: "PAUSE", text: card.textContent });
   card.scrollIntoView({ block: "start" });
 }
 
@@ -934,6 +912,7 @@ function showFlowCard() {
   addBox("Done: " + formatClock(day.items[day.items.length - 1].to), "end");
 
   msgs.appendChild(card);
+  chatSession.push({ sender: "PAUSE", text: card.textContent });
   card.scrollIntoView({ block: "start" });
 }
 
@@ -1061,3 +1040,113 @@ document.getElementById("chatForm").addEventListener("submit", function (e) {
   let reply = getReply(text);
   botSay(reply);
 });
+
+
+// ---------- privacy-first chat history controls ----------
+let chatStatus = document.getElementById("chatStatus");
+let savedChatsContainer = document.getElementById("savedChats");
+
+function readSavedChats() {
+  try {
+    let value = JSON.parse(localStorage.getItem("pauseSavedChats") || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function showSavedChats() {
+  savedChatsContainer.replaceChildren();
+  let saved = readSavedChats();
+
+  if (saved.length === 0) {
+    let empty = document.createElement("p");
+    empty.className = "muted small";
+    empty.textContent = "No saved conversations yet.";
+    savedChatsContainer.appendChild(empty);
+    return;
+  }
+
+  saved.forEach(function (chat, index) {
+    let card = document.createElement("div");
+    card.className = "saved-chat";
+    let title = document.createElement("strong");
+    title.textContent = "Conversation " + (index + 1) + " · " + chat.date;
+    card.appendChild(title);
+
+    (chat.messages || []).forEach(function (message) {
+      let line = document.createElement("p");
+      line.textContent = message.sender + ": " + message.text;
+      card.appendChild(line);
+    });
+
+    let removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn outline";
+    removeButton.textContent = "Delete conversation";
+    removeButton.addEventListener("click", function () {
+      let current = readSavedChats();
+      current.splice(index, 1);
+      localStorage.setItem("pauseSavedChats", JSON.stringify(current));
+      showSavedChats();
+    });
+    card.appendChild(removeButton);
+    savedChatsContainer.appendChild(card);
+  });
+}
+
+document.getElementById("saveChatBtn").addEventListener("click", function () {
+  if (chatSession.length === 0) {
+    chatStatus.textContent = "There is no conversation to save yet.";
+    return;
+  }
+
+  let approved = window.confirm(
+    "Save this conversation on this device? It stays in this browser until you delete it and is not uploaded to a server."
+  );
+  if (!approved) {
+    chatStatus.textContent = "Nothing was saved. Your chat remains temporary.";
+    return;
+  }
+
+  try {
+    let saved = readSavedChats();
+    saved.push({
+      date: new Date().toLocaleString(),
+      messages: chatSession.map(function (item) {
+        return { sender: item.sender, text: item.text };
+      })
+    });
+    localStorage.setItem("pauseSavedChats", JSON.stringify(saved));
+    chatStatus.textContent = "Conversation saved on this device.";
+    showSavedChats();
+  } catch (error) {
+    chatStatus.textContent = "Your browser could not save this conversation. Check available storage.";
+  }
+});
+
+document.getElementById("clearChatBtn").addEventListener("click", function () {
+  if (!window.confirm("Clear this temporary conversation from the current chat window?")) return;
+  chatSession = [];
+  msgs.replaceChildren();
+  resetPlan();
+  planReady = false;
+  chatStatus.textContent = "Current conversation cleared. Saved conversations were not changed.";
+});
+
+document.getElementById("deleteAllChatsBtn").addEventListener("click", function () {
+  if (!window.confirm("Delete every conversation you previously chose to save on this device?")) return;
+  localStorage.removeItem("pauseSavedChats");
+  showSavedChats();
+  chatStatus.textContent = "All saved conversations have been deleted from this browser.";
+});
+
+document.getElementById("clearDataBtn").addEventListener("click", function () {
+  if (!window.confirm("Delete your saved mood check-ins, stress level, journal entry and saved chats from this browser? This cannot be undone.")) return;
+  ["moodData", "stress", "dump", "booking", "pauseSavedChats"].forEach(function (key) {
+    localStorage.removeItem(key);
+  });
+  window.location.reload();
+});
+
+showSavedChats();
