@@ -478,6 +478,9 @@ let defaultReplies = [
 let popup = document.getElementById("popup");
 let msgs = document.getElementById("msgs");
 let chatInput = document.getElementById("chatInput");
+let chatBusy = false;
+// Set this to your deployed Cloudflare Worker URL in config.js.
+let aiChatEndpoint = window.PAUSE_AI_ENDPOINT || "";
 
 // Temporary in-memory chat; never persisted unless the student opts in.
 let chatSession = [];
@@ -534,7 +537,37 @@ function addMessage(text, who) {
 function botSay(text) {
   setTimeout(function () {
     addMessage(text, "them");
-  }, 900);
+  }, 500);
+}
+
+// Send only the recent in-memory conversation to the secure AI backend.
+// The backend does not receive saved mood, stress, or journal data.
+async function requestAIReply() {
+  if (!aiChatEndpoint) {
+    throw new Error("The AI service has not been connected yet. The project owner must finish the secure backend setup.");
+  }
+
+  let recentMessages = chatSession.slice(-12).map(function (item) {
+    return {
+      role: item.sender === "You" ? "user" : "assistant",
+      content: item.text.slice(0, 1500)
+    };
+  });
+
+  let response = await fetch(aiChatEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: recentMessages })
+  });
+
+  let data = await response.json().catch(function () { return {}; });
+  if (!response.ok) {
+    throw new Error(data.error || "The AI service is temporarily unavailable.");
+  }
+  if (!data.reply || typeof data.reply !== "string") {
+    throw new Error("The AI service returned an empty reply.");
+  }
+  return data.reply;
 }
 
 
@@ -1019,26 +1052,47 @@ document.getElementById("closeBtn").addEventListener("click", function () {
   popup.hidden = true;
 });
 
-document.getElementById("chatForm").addEventListener("submit", function (e) {
+document.getElementById("chatForm").addEventListener("submit", async function (e) {
   e.preventDefault();
 
   let text = chatInput.value.trim();
-  if (text == "") {
+  if (text == "" || chatBusy) {
     return;
   }
 
   addMessage(text, "me");
   chatInput.value = "";
 
-  // serious distress is always checked first
-  if (!isCrisis(text)) {
-    if (planner(text)) {
-      return;
-    }
+  // Keep the timetable planner available as a local feature.
+  if (!isCrisis(text) && planner(text)) {
+    return;
   }
 
-  let reply = getReply(text);
-  botSay(reply);
+  // Immediate local safety response for recognized crisis phrases.
+  if (isCrisis(text)) {
+    botSay("I'm really glad you told me. Your safety matters. If you may act on these thoughts or are in immediate danger, contact local emergency services now and move near someone you trust. In India, you can call Tele-MANAS at 14416 for mental-health support. I can stay with you while you reach out, but I'm an AI tool, not an emergency service.");
+    return;
+  }
+
+  chatBusy = true;
+  chatInput.disabled = true;
+  let sendButton = document.querySelector("#chatForm button");
+  sendButton.disabled = true;
+  chatStatus.textContent = "PAUSE is thinking…";
+
+  try {
+    let reply = await requestAIReply();
+    addMessage(reply, "them");
+    chatStatus.textContent = "This chat stays temporary in this tab unless you choose to save it.";
+  } catch (error) {
+    addMessage("I'm sorry — I couldn't connect to the AI service just now. Please try again in a moment. If you feel unsafe or need urgent help, contact someone you trust or call Tele-MANAS at 14416 in India.", "them");
+    chatStatus.textContent = error.message;
+  } finally {
+    chatBusy = false;
+    chatInput.disabled = false;
+    sendButton.disabled = false;
+    chatInput.focus();
+  }
 });
 
 
@@ -1102,7 +1156,7 @@ document.getElementById("saveChatBtn").addEventListener("click", function () {
   }
 
   let approved = window.confirm(
-    "Save this conversation on this device? It stays in this browser until you delete it and is not uploaded to a server."
+    "Save this conversation on this device? The messages were sent to the AI service to generate replies. Saving stores a copy only in this browser."
   );
   if (!approved) {
     chatStatus.textContent = "Nothing was saved. Your chat remains temporary.";
