@@ -463,16 +463,66 @@ let topics = [
       "I'm really glad. You took a good step by reaching out today.",
       "Anytime. Come back whenever you need a pause."
     ]
+  },
+  {
+    words: ["motivation", "unmotivated", "lazy", "procrastinate", "procrastinating", "can't start"],
+    replies: [
+      "Starting is often the hardest part. Try just 5 minutes; you can decide what comes next after that.",
+      "You don't need to feel motivated to begin. Pick one tiny task that takes less than 10 minutes.",
+      "Be kind to yourself. A small step still counts as progress."
+    ]
+  },
+  {
+    words: ["focus", "concentrate", "distracted", "distraction", "can't study"],
+    replies: [
+      "Try putting your phone away for 10 minutes and choosing just one task. A short start is enough.",
+      "When focus feels difficult, make the task smaller. What is the very next action you need to do?",
+      "A short break, some water, and one clear task may help you restart."
+    ]
+  },
+  {
+    words: ["friend", "friendship", "fight", "argument", "relationship", "breakup", "rejected"],
+    replies: [
+      "That can really hurt, especially when the relationship matters to you. What happened?",
+      "It makes sense that this is on your mind. Would you like to tell me what part is bothering you most?",
+      "You deserve friendships where you feel respected and comfortable."
+    ]
+  },
+  {
+    words: ["overwhelmed", "too much", "can't handle", "cannot handle", "everything"],
+    replies: [
+      "Let's make the moment smaller. Name just one thing that needs your attention first.",
+      "You don't have to solve everything today. What is one thing we can set aside for now?",
+      "Pause for a slow breath, then choose the next tiny step. One thing at a time."
+    ]
+  },
+  {
+    words: ["what are you", "who are you", "are you human", "real person", "counsellor", "counselor"],
+    replies: [
+      "I'm PAUSE, an automated support chatbot made for this student wellbeing project. I'm not a human or a counsellor, but I can share simple coping ideas and help you plan small steps."
+    ]
+  },
+  {
+    words: ["breathe", "breathing", "relax", "calm down", "panic attack"],
+    replies: [
+      "If it feels comfortable, open the Relax tab and try the gentle breathing exercise. You can stop whenever you want.",
+      "Try relaxing your shoulders and breathing slowly without forcing it. Would a grounding exercise help?"
+    ]
   }
 ];
 
-let crisisWords = ["suicide", "kill myself", "end my life", "want to die", "wanna die", "hurt myself", "self harm", "end it all", "no reason to live"];
+let crisisWords = [
+  "suicide", "kill myself", "end my life", "want to die", "wanna die",
+  "hurt myself", "self harm", "self-harm", "end it all", "no reason to live",
+  "better off dead", "can't stay safe", "cannot stay safe"
+];
 
 let defaultReplies = [
-  "I hear you. Tell me a bit more about that.",
-  "That sounds like a lot. What's the hardest part of it?",
-  "Thanks for sharing. How long have you been feeling this way?",
-  "I'm listening. Take your time."
+  "I hear you. Tell me a little more about what happened.",
+  "That sounds like a lot to carry. What feels hardest right now?",
+  "Thanks for sharing this with me. Would you like to talk it through or try one small step?",
+  "I'm listening. Take your time; you don't have to explain everything at once.",
+  "We can take this one moment at a time. What would feel most helpful right now?"
 ];
 
 let popup = document.getElementById("popup");
@@ -499,20 +549,22 @@ function isCrisis(text) {
 
 // normal chat reply
 function getReply(userText) {
-  let text = userText.toLowerCase();
+  let text = userText.toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 
   if (isCrisis(text)) {
-    return "I'm really glad you told me, and I'm concerned about you. You don't have to go through this alone. Please call Tele-MANAS on 14416 (free, 24/7), or tell someone near you right now.";
+    return "I'm really glad you told me. Your safety matters. Please move near someone you trust and tell them directly that you may not be safe alone. In India, you can call Tele-MANAS at 14416 for free, 24/7 support. If you are in immediate danger, contact local emergency services now. I'm an automated tool and cannot provide emergency care.";
   }
 
   let firstWord = text.split(" ")[0];
-  if (firstWord == "hi" || firstWord == "hello" || firstWord == "hey") {
-    return "Hi, I'm glad you're here. How has your day been?";
+  if (["hi", "hello", "hey", "hai"].includes(firstWord)) {
+    return "Hi, I'm glad you're here. How has your day been so far?";
   }
 
+  let paddedText = " " + text + " ";
   for (let i = 0; i < topics.length; i++) {
     for (let j = 0; j < topics[i].words.length; j++) {
-      if (text.includes(topics[i].words[j])) {
+      let word = topics[i].words[j].toLowerCase();
+      if (paddedText.includes(" " + word + " ")) {
         return pickOne(topics[i].replies);
       }
     }
