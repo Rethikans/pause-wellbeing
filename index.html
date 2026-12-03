@@ -60,6 +60,26 @@
       <h1>Take a moment</h1>
       <p class="muted">Pick one. Each takes about a minute.</p>
 
+      <div class="card sound-card">
+        <div class="row">
+          <div><h2>Calm Sounds</h2><p class="muted small">Optional sounds for a quieter moment</p></div>
+          <span aria-hidden="true">🎧</span>
+        </div>
+        <label for="soundType" class="sound-label">Choose a sound</label>
+        <select id="soundType" class="sound-select">
+          <option value="rain">Gentle rain</option>
+          <option value="stream">Flowing water</option>
+          <option value="ambient">Soft ambient tone</option>
+        </select>
+        <div class="row sound-controls">
+          <button class="btn" id="soundToggle" type="button" aria-pressed="false">▶ Play sound</button>
+          <button class="btn outline" id="soundMute" type="button" aria-pressed="false">Mute</button>
+        </div>
+        <label for="soundVolume" class="sound-label">Volume <span id="soundVolumeValue">25%</span></label>
+        <input type="range" id="soundVolume" min="0" max="100" value="25">
+        <p class="small muted" id="soundStatus" aria-live="polite">Sound is off. Turn it on whenever you want.</p>
+      </div>
+
       <!-- breathing -->
       <div class="card center">
         <h2>Breathe</h2>
