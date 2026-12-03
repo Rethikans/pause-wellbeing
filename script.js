@@ -189,7 +189,7 @@ function makeNoiseSource() {
   let size = soundContext.sampleRate * 3;
   let buffer = soundContext.createBuffer(1, size, soundContext.sampleRate);
   let data = buffer.getChannelData(0);
-  for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+  for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * 0.75;
   let source = soundContext.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
@@ -207,8 +207,8 @@ function buildCalmSound() {
     low.type = high.type = "sine";
     low.frequency.value = 110;
     high.frequency.value = 164.81;
-    lowGain.gain.value = 0.22;
-    highGain.gain.value = 0.08;
+    lowGain.gain.value = 0.42;
+    highGain.gain.value = 0.18;
     low.connect(lowGain).connect(soundGain);
     high.connect(highGain).connect(soundGain);
     low.start(); high.start();
@@ -219,9 +219,9 @@ function buildCalmSound() {
   let filter = soundContext.createBiquadFilter();
   let layerGain = soundContext.createGain();
   filter.type = "lowpass";
-  filter.frequency.value = soundType.value === "rain" ? 950 : 1500;
+  filter.frequency.value = soundType.value === "rain" ? 2200 : 1800;
   filter.Q.value = 0.4;
-  layerGain.gain.value = soundType.value === "rain" ? 0.75 : 0.48;
+  layerGain.gain.value = soundType.value === "rain" ? 0.95 : 0.82;
   noise.connect(filter).connect(layerGain).connect(soundGain);
   noise.start();
   soundNodes.push(noise);
@@ -230,7 +230,7 @@ function buildCalmSound() {
 function updateSoundVolume() {
   soundVolumeValue.textContent = soundVolume.value + "%";
   if (soundGain && soundContext) {
-    soundGain.gain.setTargetAtTime(soundMuted ? 0 : Number(soundVolume.value) / 100 * 0.16, soundContext.currentTime, 0.08);
+    soundGain.gain.setTargetAtTime(soundMuted ? 0 : Number(soundVolume.value) / 100 * 0.42, soundContext.currentTime, 0.08);
   }
 }
 
