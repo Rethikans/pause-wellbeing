@@ -6,6 +6,8 @@ PAUSE is a mobile-friendly, privacy-first wellbeing prototype designed to give c
 - Daily mood check-in and a seven-day mood chart
 - Stress-level check-in with supportive suggestions
 - Guided breathing and 5-4-3-2-1 grounding exercises
+- Optional Calm Sounds: gentle rain, flowing-water-style noise and soft ambient tones, with play/pause, mute and volume controls
+- Optional soft chimes during guided breathing (only while Calm Sounds is enabled)
 - 25-minute focus and 5-minute break timer
 - Journal with an explicit **Keep on device** action
 - Supportive keyword-based chat
