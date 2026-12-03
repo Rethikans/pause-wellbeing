@@ -60,26 +60,6 @@
       <h1>Take a moment</h1>
       <p class="muted">Pick one. Each takes about a minute.</p>
 
-      <div class="card sound-card">
-        <div class="row">
-          <div><h2>Calm Sounds</h2><p class="muted small">Optional sounds for a quieter moment</p></div>
-          <span aria-hidden="true">🎧</span>
-        </div>
-        <label for="soundType" class="sound-label">Choose a sound</label>
-        <select id="soundType" class="sound-select">
-          <option value="rain">Gentle rain</option>
-          <option value="stream">Flowing water</option>
-          <option value="ambient">Soft ambient tone</option>
-        </select>
-        <div class="row sound-controls">
-          <button class="btn" id="soundToggle" type="button" aria-pressed="false">▶ Play sound</button>
-          <button class="btn outline" id="soundMute" type="button" aria-pressed="false">Mute</button>
-        </div>
-        <label for="soundVolume" class="sound-label">Volume <span id="soundVolumeValue">60%</span></label>
-        <input type="range" id="soundVolume" min="0" max="100" value="60">
-        <p class="small muted" id="soundStatus" aria-live="polite">Sound is off. Turn it on whenever you want.</p>
-      </div>
-
       <!-- breathing -->
       <div class="card center">
         <h2>Breathe</h2>
@@ -112,6 +92,40 @@
           <button id="breakBtn">Break 5</button>
         </div>
         <button class="btn full" id="timerBtn">Start</button>
+      </div>
+    </div>
+
+    <!-- ================= CALM SOUNDS SCREEN ================= -->
+    <div id="sounds" class="screen">
+      <h1>Calm Sounds</h1>
+      <p class="muted">Choose a gentle soundscape for relaxing, studying or taking a mindful break.</p>
+
+      <div class="card sound-card">
+        <div class="row">
+          <div><h2>Sound library</h2><p class="muted small">Pick a sound and press play</p></div>
+          <span aria-hidden="true">🎧</span>
+        </div>
+        <label for="soundType" class="sound-label">Choose your sound</label>
+        <select id="soundType" class="sound-select">
+          <option value="rain">🌧️ Gentle Rain</option>
+          <option value="ocean">🌊 Ocean Waves</option>
+          <option value="forest">🌳 Forest Morning</option>
+          <option value="stream">💧 Flowing Water</option>
+          <option value="night">🌙 Peaceful Night</option>
+          <option value="piano">🎹 Soft Piano-style Melody</option>
+          <option value="ambient">✨ Soft Ambient Tones</option>
+        </select>
+        <div class="row sound-controls">
+          <button class="btn" id="soundToggle" type="button" aria-pressed="false">▶ Play sound</button>
+          <button class="btn outline" id="soundMute" type="button" aria-pressed="false">Mute</button>
+        </div>
+        <label for="soundVolume" class="sound-label">Volume <span id="soundVolumeValue">60%</span></label>
+        <input type="range" id="soundVolume" min="0" max="100" value="60">
+        <p class="small muted" id="soundStatus" aria-live="polite">Sound is off. Choose a sound and press play.</p>
+      </div>
+      <div class="card sound-note">
+        <h2>A gentle reminder</h2>
+        <p class="muted">Keep the volume comfortable. Sounds are optional and will only play when you press Play.</p>
       </div>
     </div>
 
@@ -169,6 +183,7 @@
     <div class="nav">
       <button class="on" data-page="home"><i>🏠</i>Home</button>
       <button data-page="relax"><i>🌿</i>Relax</button>
+      <button data-page="sounds"><i>🎧</i>Sounds</button>
       <button data-page="write"><i>✍️</i>Write</button>
       <button data-page="support"><i>💬</i>Talk</button>
     </div>
