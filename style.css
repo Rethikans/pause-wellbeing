@@ -422,3 +422,12 @@ textarea:focus, #chatInput:focus { border-color: var(--green); }
   .chat-actions { flex-direction:column; }
   .chat-actions .btn { width:100%; }
 }
+
+/* ---------- optional calm sound controls ---------- */
+.sound-card { background:#f1f6f2; border:1px solid #dce9e0; }
+.sound-label { display:block; font-size:.86rem; color:var(--grey); margin:12px 0 6px; }
+.sound-select { width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:white; color:var(--text); font:inherit; }
+.sound-controls { margin-top:12px; }
+.sound-controls .btn { flex:1; padding:10px 12px; font-size:.86rem; }
+#soundVolume { margin:8px 0 2px; }
+#soundStatus { margin-top:8px; }
