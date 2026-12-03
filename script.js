@@ -164,6 +164,141 @@ showMood(moodData[today()] || 0);
 drawChart();
 
 
+// ---------- optional calm sounds (no autoplay) ----------
+let soundContext = null;
+let soundNodes = [];
+let soundPlaying = false;
+let soundMuted = false;
+let soundGain = null;
+const soundToggle = document.getElementById("soundToggle");
+const soundMute = document.getElementById("soundMute");
+const soundType = document.getElementById("soundType");
+const soundVolume = document.getElementById("soundVolume");
+const soundVolumeValue = document.getElementById("soundVolumeValue");
+const soundStatus = document.getElementById("soundStatus");
+
+function stopSoundNodes() {
+  soundNodes.forEach(function (node) {
+    try { node.stop(); } catch (error) {}
+    try { node.disconnect(); } catch (error) {}
+  });
+  soundNodes = [];
+}
+
+function makeNoiseSource() {
+  let size = soundContext.sampleRate * 3;
+  let buffer = soundContext.createBuffer(1, size, soundContext.sampleRate);
+  let data = buffer.getChannelData(0);
+  for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+  let source = soundContext.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  return source;
+}
+
+function buildCalmSound() {
+  stopSoundNodes();
+  if (!soundContext || !soundGain) return;
+  if (soundType.value === "ambient") {
+    let low = soundContext.createOscillator();
+    let high = soundContext.createOscillator();
+    let lowGain = soundContext.createGain();
+    let highGain = soundContext.createGain();
+    low.type = high.type = "sine";
+    low.frequency.value = 110;
+    high.frequency.value = 164.81;
+    lowGain.gain.value = 0.22;
+    highGain.gain.value = 0.08;
+    low.connect(lowGain).connect(soundGain);
+    high.connect(highGain).connect(soundGain);
+    low.start(); high.start();
+    soundNodes.push(low, high);
+    return;
+  }
+  let noise = makeNoiseSource();
+  let filter = soundContext.createBiquadFilter();
+  let layerGain = soundContext.createGain();
+  filter.type = "lowpass";
+  filter.frequency.value = soundType.value === "rain" ? 950 : 1500;
+  filter.Q.value = 0.4;
+  layerGain.gain.value = soundType.value === "rain" ? 0.75 : 0.48;
+  noise.connect(filter).connect(layerGain).connect(soundGain);
+  noise.start();
+  soundNodes.push(noise);
+}
+
+function updateSoundVolume() {
+  soundVolumeValue.textContent = soundVolume.value + "%";
+  if (soundGain && soundContext) {
+    soundGain.gain.setTargetAtTime(soundMuted ? 0 : Number(soundVolume.value) / 100 * 0.16, soundContext.currentTime, 0.08);
+  }
+}
+
+async function startCalmSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      soundStatus.textContent = "Audio is not supported by this browser.";
+      return;
+    }
+    if (!soundContext) {
+      soundContext = new AudioContextClass();
+      soundGain = soundContext.createGain();
+      soundGain.connect(soundContext.destination);
+    }
+    await soundContext.resume();
+    buildCalmSound();
+    soundPlaying = true;
+    soundToggle.textContent = "❚❚ Pause sound";
+    soundToggle.setAttribute("aria-pressed", "true");
+    updateSoundVolume();
+    soundStatus.textContent = soundMuted ? "Sound is playing but muted." : "Calm sound is playing. Adjust the volume to suit you.";
+  } catch (error) {
+    soundStatus.textContent = "Could not start audio. Please try again.";
+  }
+}
+
+function pauseCalmSound() {
+  if (soundContext && soundPlaying) {
+    stopSoundNodes();
+    soundContext.suspend();
+  }
+  soundPlaying = false;
+  soundToggle.textContent = "▶ Play sound";
+  soundToggle.setAttribute("aria-pressed", "false");
+  soundStatus.textContent = "Sound is off. Turn it on whenever you want.";
+}
+
+soundToggle.addEventListener("click", function () {
+  if (soundPlaying) pauseCalmSound();
+  else startCalmSound();
+});
+soundMute.addEventListener("click", function () {
+  soundMuted = !soundMuted;
+  soundMute.textContent = soundMuted ? "Unmute" : "Mute";
+  soundMute.setAttribute("aria-pressed", String(soundMuted));
+  updateSoundVolume();
+  if (soundPlaying) soundStatus.textContent = soundMuted ? "Sound is playing but muted." : "Calm sound is playing.";
+});
+soundVolume.addEventListener("input", updateSoundVolume);
+soundType.addEventListener("change", function () {
+  if (soundPlaying) { buildCalmSound(); updateSoundVolume(); }
+});
+
+function playBreathingChime() {
+  if (!soundPlaying || soundMuted || !soundContext) return;
+  let tone = soundContext.createOscillator();
+  let envelope = soundContext.createGain();
+  tone.type = "sine";
+  tone.frequency.value = 660;
+  envelope.gain.setValueAtTime(0.0001, soundContext.currentTime);
+  envelope.gain.exponentialRampToValueAtTime(0.045, soundContext.currentTime + 0.04);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + 0.65);
+  tone.connect(envelope).connect(soundContext.destination);
+  tone.start();
+  tone.stop(soundContext.currentTime + 0.7);
+}
+
 // ---------- breathing exercise ----------
 let breathing = false;
 let breathTimer;
@@ -172,11 +307,13 @@ let orbText = document.getElementById("orbText");
 let breatheBtn = document.getElementById("breatheBtn");
 
 function breatheIn() {
+  playBreathingChime();
   orb.className = "orb in";
   orbText.textContent = "Breathe in";
 }
 
 function breatheOut() {
+  playBreathingChime();
   orb.className = "orb out";
   orbText.textContent = "Breathe out";
 }
