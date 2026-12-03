@@ -199,34 +199,53 @@ function makeNoiseSource() {
 function buildCalmSound() {
   stopSoundNodes();
   if (!soundContext || !soundGain) return;
-  if (soundType.value === "ambient") {
-    let low = soundContext.createOscillator();
-    let high = soundContext.createOscillator();
-    let lowGain = soundContext.createGain();
-    let highGain = soundContext.createGain();
-    low.type = high.type = "sine";
-    low.frequency.value = 110;
-    high.frequency.value = 164.81;
-    lowGain.gain.value = 0.42;
-    highGain.gain.value = 0.18;
-    low.connect(lowGain).connect(soundGain);
-    high.connect(highGain).connect(soundGain);
-    low.start(); high.start();
-    soundNodes.push(low, high);
+
+  const type = soundType.value;
+  if (type === "ambient" || type === "piano") {
+    const notes = type === "piano" ? [261.63, 329.63, 392.00, 523.25] : [110, 164.81];
+    notes.forEach(function (frequency, index) {
+      const tone = soundContext.createOscillator();
+      const envelope = soundContext.createGain();
+      tone.type = type === "piano" ? "triangle" : "sine";
+      tone.frequency.value = frequency;
+      envelope.gain.value = type === "piano" ? (index === 0 ? 0.12 : 0.055) : (index === 0 ? 0.28 : 0.12);
+      tone.connect(envelope).connect(soundGain);
+      tone.start();
+      soundNodes.push(tone);
+    });
     return;
   }
-  let noise = makeNoiseSource();
-  let filter = soundContext.createBiquadFilter();
-  let layerGain = soundContext.createGain();
+
+  const noise = makeNoiseSource();
+  const filter = soundContext.createBiquadFilter();
+  const layerGain = soundContext.createGain();
   filter.type = "lowpass";
-  filter.frequency.value = soundType.value === "rain" ? 2200 : 1800;
+  const settings = {
+    rain:   { cutoff: 2200, gain: 0.95 },
+    ocean:  { cutoff: 650, gain: 1.0 },
+    forest: { cutoff: 3200, gain: 0.48 },
+    stream: { cutoff: 1800, gain: 0.82 },
+    night:  { cutoff: 850, gain: 0.42 }
+  };
+  const soundSettings = settings[type] || settings.rain;
+  filter.frequency.value = soundSettings.cutoff;
   filter.Q.value = 0.4;
-  layerGain.gain.value = soundType.value === "rain" ? 0.95 : 0.82;
+  layerGain.gain.value = soundSettings.gain;
   noise.connect(filter).connect(layerGain).connect(soundGain);
   noise.start();
   soundNodes.push(noise);
-}
 
+  // Slow volume movement gives the ocean sound a gentle wave-like swell.
+  if (type === "ocean") {
+    const lfo = soundContext.createOscillator();
+    const lfoGain = soundContext.createGain();
+    lfo.frequency.value = 0.12;
+    lfoGain.gain.value = 0.25;
+    lfo.connect(lfoGain).connect(layerGain.gain);
+    lfo.start();
+    soundNodes.push(lfo);
+  }
+}
 function updateSoundVolume() {
   soundVolumeValue.textContent = soundVolume.value + "%";
   if (soundGain && soundContext) {
