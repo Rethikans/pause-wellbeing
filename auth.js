@@ -10,6 +10,7 @@
   const registerTab = document.getElementById("showRegister");
   const message = document.getElementById("accountMessage");
   const signedInPanel = document.getElementById("signedInPanel");
+  const resetForm = document.getElementById("resetForm");
   const identity = document.getElementById("accountIdentity");
   const logoutButton = document.getElementById("logoutButton");
   const forgotButton = document.getElementById("forgotPassword");
@@ -25,6 +26,8 @@
     const registering = mode === "register";
     loginForm.hidden = registering;
     registerForm.hidden = !registering;
+    resetForm.hidden = true;
+    signedInPanel.hidden = true;
     loginTab.classList.toggle("selected", !registering);
     registerTab.classList.toggle("selected", registering);
     document.getElementById("accountTitle").textContent = registering ? "Create your account" : "Welcome back";
@@ -34,6 +37,7 @@
     const signedIn = Boolean(session && session.user);
     loginForm.hidden = signedIn;
     registerForm.hidden = signedIn;
+    resetForm.hidden = true;
     document.querySelector(".account-tabs").hidden = signedIn;
     signedInPanel.hidden = !signedIn;
     if (signedIn) {
@@ -60,7 +64,20 @@
       if (error) say("Could not check your session. Please try again.");
       displaySession(data && data.session);
     });
-    client.auth.onAuthStateChange((_event, session) => displaySession(session));
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        loginForm.hidden = true;
+        registerForm.hidden = true;
+        signedInPanel.hidden = true;
+        document.querySelector(".account-tabs").hidden = true;
+        resetForm.hidden = false;
+        document.getElementById("accountTitle").textContent = "Reset your password";
+        showDialog();
+        say("Enter a new password for your account.");
+      } else {
+        displaySession(session);
+      }
+    });
   } else {
     say("Setup required: add your Supabase Project URL and public key in supabase-config.js. No password is saved by this app.");
   }
@@ -103,6 +120,24 @@
       redirectTo: window.location.origin + window.location.pathname
     });
     say(error ? "Could not send reset email: " + error.message : "If an account exists for that email, a password reset link has been sent.");
+  });
+
+  resetForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client) return;
+    const password = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmNewPassword").value;
+    if (password.length < 8) { say("Please use a password with at least 8 characters."); return; }
+    if (password !== confirm) { say("The passwords do not match."); return; }
+    say("Updating your password…");
+    const { error } = await client.auth.updateUser({ password });
+    if (error) say("Could not update password: " + error.message);
+    else {
+      resetForm.reset();
+      resetForm.hidden = true;
+      say("Your password has been updated. You can now use MindEase.");
+      displaySession((await client.auth.getSession()).data.session);
+    }
   });
 
   logoutButton.addEventListener("click", async () => {
