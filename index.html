@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pause - Student Well-being</title>
+  <title>MindEase – Student Well-being</title>
+  <meta name="description" content="MindEase helps college students build calmer routines with mood check-ins, guided breaks, study planning and relaxation tools.">
+  <meta name="theme-color" content="#5f8f79">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="app">
+    <header class="brand-header"><span class="brand-mark">✦</span><span>MindEase</span><span class="brand-caption">A calmer mind. A more organised student life.</span></header>
 
     <!-- ================= HOME SCREEN ================= -->
     <div id="home" class="screen active">
       <h3 id="greeting">Hello</h3>
+      <p class="eyebrow">YOUR PERSONAL WELL-BEING SPACE</p>
       <h1>How are you feeling?</h1>
       <p class="muted">No right or wrong answer. Just a quick check-in.</p>
       <div class="card privacy-card">
@@ -20,6 +24,8 @@
         <p class="muted">No account or registration is needed. Mood and stress check-ins stay in this browser. Journal entries are saved only when you choose to keep them. Chats are temporary and are never saved unless you select "Save this chat" and confirm.</p>
         <button class="btn outline" id="clearDataBtn" type="button">Delete my saved data</button>
       </div>
+
+      <div class="card launch-card"><div><span class="eyebrow">MINDEASE PLUS</span><h2>Make space for your well-being</h2><p class="muted">Explore the student and college plans as MindEase prepares for its first commercial pilot.</p></div><button class="btn" type="button" data-open-page="plans">Explore plans</button></div>
 
       <!-- mood buttons -->
       <div class="card">
@@ -179,11 +185,65 @@
       </div>
     </div>
 
+
+    <!-- ================= PLANS SCREEN ================= -->
+    <div id="plans" class="screen">
+      <p class="eyebrow">MINDEASE FOR EVERY CAMPUS</p>
+      <h1>Simple plans. Student-first privacy.</h1>
+      <p class="muted">Proposed pilot pricing for validation. These are not active subscriptions yet.</p>
+      <div class="card plan-card">
+        <span class="plan-label">FOR INDIVIDUAL STUDENTS</span>
+        <h2>MindEase Free</h2><div class="price">₹0 <small>/ always</small></div>
+        <ul class="plan-list"><li>Daily mood check-ins</li><li>Core relaxation and breathing tools</li><li>Basic study planning</li><li>Private, on-device reflections</li></ul>
+      </div>
+      <div class="card plan-card featured-plan">
+        <span class="plan-label">FOR INDIVIDUAL STUDENTS</span>
+        <h2>MindEase Plus</h2><div class="price">₹99 <small>/ month</small></div>
+        <p class="muted small">Indicative test price. An annual option around ₹799 may also be tested.</p>
+        <ul class="plan-list"><li>Expanded sound and relaxation library</li><li>More study-planning tools</li><li>Personal progress insights</li><li>Additional personalisation</li></ul>
+        <button class="btn full" type="button" id="studentPlanInfo">Copy Plus plan details</button>
+      </div>
+      <div class="card plan-card">
+        <span class="plan-label">FOR COLLEGES</span>
+        <h2>MindEase Campus</h2><div class="price">₹99 <small>/ student / year</small></div>
+        <p class="muted small">Illustrative starting price for a campus licence; pilot packages can be quoted separately.</p>
+        <ul class="plan-list"><li>Premium access for enrolled students</li><li>Institutional onboarding</li><li>Aggregate engagement summaries</li><li>Wellness campaign resources</li></ul>
+        <button class="btn outline full" type="button" id="collegePlanInfo">Copy college proposal outline</button>
+      </div>
+      <div class="notice-card"><strong>Payments are not active yet.</strong><p class="muted small">This release does not collect money or create paid accounts. Secure checkout, subscription management, tax receipts and a backend must be connected and tested before selling subscriptions.</p></div>
+      <div class="notice-card"><strong>Student privacy is non-negotiable.</strong><p class="muted small">College plans must never expose an individual student's mood history, journal, or private conversations. Institutional insights should be aggregated and protected against identifying individuals.</p></div>
+      <p id="planMessage" class="message" aria-live="polite"></p>
+    </div>
+
+    <!-- ================= STUDY PLANNER SCREEN ================= -->
+    <div id="planner" class="screen">
+      <p class="eyebrow">SMALL STEPS, STEADY PROGRESS</p>
+      <h1>My study plan</h1>
+      <p class="muted">Add a task, choose a due date and work through your list at your own pace. Tasks stay on this device.</p>
+      <div class="card">
+        <form id="taskForm" class="task-form">
+          <label for="taskTitle">What would you like to finish?</label>
+          <input id="taskTitle" maxlength="100" required placeholder="e.g. Revise data structures">
+          <label for="taskDue">Due date (optional)</label>
+          <input id="taskDue" type="date">
+          <button class="btn full" type="submit">Add to my plan</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row"><h2>My tasks</h2><span class="tag" id="taskCount">0 left</span></div>
+        <div id="taskList" class="task-list"><p class="muted small">Your study tasks will appear here.</p></div>
+        <button class="btn outline full" id="clearCompletedTasks" type="button">Clear completed tasks</button>
+      </div>
+      <p class="small muted">Your study plan is stored in this browser only. It is not synced to a college or account.</p>
+    </div>
+
     <!-- ================= BOTTOM MENU ================= -->
     <div class="nav">
       <button class="on" data-page="home"><i>🏠</i>Home</button>
       <button data-page="relax"><i>🌿</i>Relax</button>
       <button data-page="sounds"><i>🎧</i>Sounds</button>
+      <button data-page="planner"><i>📚</i>Plan</button>
+      <button data-page="plans"><i>✦</i>Plans</button>
       <button data-page="write"><i>✍️</i>Write</button>
       <button data-page="support"><i>💬</i>Talk</button>
     </div>
@@ -211,5 +271,7 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="planner.js"></script>
+  <script src="commercial.js"></script>
 </body>
 </html>
