@@ -33,7 +33,7 @@ The repository includes an email/password login and registration interface integ
 2. In Supabase, open **Project Settings → API** and copy the Project URL and publishable/anon key. Only the public client key belongs in the browser; never put a service-role key in this repository.
 3. Edit `supabase-config.js` and replace the two setup placeholders with the Project URL and publishable key.
 4. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL to the allowed site and redirect URLs. For local testing, add the local development URL too.
-5. Enable email confirmation and configure SMTP before public registration. The default email service may be restricted for production use.
+5. Enable email confirmation and configure SMTP before public registration. Password reset is supported; configure the Supabase redirect URLs for the deployed site. The default email service may be restricted for production use.
 6. Test registration, confirmation email, login, password reset, logout, and session persistence before launch.
 
 The account dialog supports guest use. Supabase accounts at this stage authenticate users only; they do **not** sync mood history, journal entries, chats, or study tasks to the cloud. Those data features need a separately designed backend with row-level security, consent, export, and deletion workflows before commercial use.
