@@ -279,8 +279,16 @@
         <input id="registerPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
         <label for="registerConfirm">Confirm password</label>
         <input id="registerConfirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Re-enter your password">
-        <label class="account-consent"><input id="accountConsent" type="checkbox" required> I agree to the Terms and Privacy Policy.</label>
+        <label class="account-consent"><input id="accountConsent" type="checkbox" required> I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label>
         <button class="btn full" type="submit">Create account</button>
+      </form>
+      <form id="resetForm" class="account-form" hidden>
+        <p class="muted small">Choose a new password for your MindEase account.</p>
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+        <label for="confirmNewPassword">Confirm new password</label>
+        <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter your password">
+        <button class="btn full" type="submit">Update password</button>
       </form>
       <div id="signedInPanel" hidden>
         <p class="muted" id="accountIdentity"></p>
