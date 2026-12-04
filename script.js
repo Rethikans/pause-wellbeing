@@ -1299,7 +1299,7 @@ document.getElementById("deleteAllChatsBtn").addEventListener("click", function 
 
 document.getElementById("clearDataBtn").addEventListener("click", function () {
   if (!window.confirm("Delete your saved mood check-ins, stress level, journal entry and saved chats from this browser? This cannot be undone.")) return;
-  ["moodData", "stress", "dump", "booking", "pauseSavedChats"].forEach(function (key) {
+  ["moodData", "stress", "dump", "booking", "pauseSavedChats", "mindeaseStudyTasks"].forEach(function (key) {
     localStorage.removeItem(key);
   });
   window.location.reload();
