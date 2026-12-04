@@ -23,6 +23,23 @@ MindEase is being developed for both:
 
 Prices are hypotheses for customer interviews and pilot testing. The app currently does **not** process payments, issue invoices, create subscriptions, authenticate users, or provide a college admin portal. Do not advertise the plans as purchasable until those systems are implemented and tested.
 
+## Account login and registration setup
+
+The repository includes an email/password login and registration interface integrated with Supabase Auth. **Authentication will remain unavailable until the project owner configures a Supabase project.** The app does not use browser localStorage to store passwords.
+
+### Enable real accounts
+
+1. Create a project at https://supabase.com/ and confirm the project email/auth settings.
+2. In Supabase, open **Project Settings → API** and copy the Project URL and publishable/anon key. Only the public client key belongs in the browser; never put a service-role key in this repository.
+3. Edit `supabase-config.js` and replace the two setup placeholders with the Project URL and publishable key.
+4. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL to the allowed site and redirect URLs. For local testing, add the local development URL too.
+5. Enable email confirmation and configure SMTP before public registration. The default email service may be restricted for production use.
+6. Test registration, confirmation email, login, password reset, logout, and session persistence before launch.
+
+The account dialog supports guest use. Supabase accounts at this stage authenticate users only; they do **not** sync mood history, journal entries, chats, or study tasks to the cloud. Those data features need a separately designed backend with row-level security, consent, export, and deletion workflows before commercial use.
+
+A starter SQL file, `supabase-schema.sql`, creates a minimal profile table with row-level security. Run it in the Supabase SQL Editor only after creating your project. Do not treat this starter profile table as a complete production data architecture.
+
 ## Important product limitations
 
 - This is a static front-end app. Mood, stress, journal, saved chats and study tasks are stored in the browser's localStorage, not in a secure cloud database.
@@ -30,7 +47,7 @@ Prices are hypotheses for customer interviews and pilot testing. The app current
 - The chat is keyword-based JavaScript, not a live AI service or a human counsellor. It can misunderstand messages and must not be represented as therapy or clinical support.
 - Calm Sounds are generated with the Web Audio API; they are not licensed field recordings or commercial music tracks.
 - The app is not a medical device and does not diagnose or treat mental-health conditions. It is not a replacement for professional help.
-- The college portal, secure accounts, cloud database, real AI integration, payment gateway, subscription lifecycle, analytics, and production security controls are not implemented yet.
+- Supabase email authentication is included as an integration, but it is inactive until the owner configures the project URL and public key. Auth does not yet sync app data. The college portal, secure app-data backend, real AI integration, payment gateway, subscription lifecycle, analytics, and production security controls are not implemented yet.
 
 ## Run locally
 
