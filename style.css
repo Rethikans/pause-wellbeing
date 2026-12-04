@@ -431,3 +431,9 @@ textarea:focus, #chatInput:focus { border-color: var(--green); }
 .sound-controls .btn { flex:1; padding:10px 12px; font-size:.86rem; }
 #soundVolume { margin:8px 0 2px; }
 #soundStatus { margin-top:8px; }
+
+/* ---------- dedicated Calm Sounds page ---------- */
+.sound-note { background:#eef4f0; }
+.nav { grid-template-columns: repeat(5, 1fr); }
+.nav button { min-width:0; font-size:.68rem; }
+.nav button i { font-size:1.15rem; }
